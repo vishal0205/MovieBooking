@@ -149,7 +149,7 @@ Feel free to fork and improve the project.
 
 ## Contact
 
-Your Name - vv5456462@gmail.com  
+Your Name - vishal  
 GitHub: [vishal](https://github.com/vishal0205)
 
 ---
