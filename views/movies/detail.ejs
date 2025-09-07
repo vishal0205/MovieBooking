@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= movie.title %> - Movie Booking System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('../partials/navbar', { user: user }) %>
+    
+    <div class="movie-detail-container">
+        <div class="movie-hero">
+            <div class="movie-poster-large">
+                <img src="<%= movie.poster %>" alt="<%= movie.title %>">
+            </div>
+            
+            <div class="movie-info-large">
+                <div class="movie-status <%= movie.status.toLowerCase().replace(' ', '-') %>">
+                    <%= movie.status %>
+                </div>
+                
+                <h1><%= movie.title %></h1>
+                
+                <div class="movie-meta-large">
+                    <span class="genre"><strong>Genres:</strong> <%= movie.formattedGenres %></span>
+                    <span class="duration"><strong>Duration:</strong> <%= movie.formattedDuration %></span>
+                    <span class="rating"><strong>Rating:</strong> <%= movie.rating %></span>
+                    <span class="language"><strong>Language:</strong> <%= movie.language %></span>
+                    <span class="release-date"><strong>Release Date:</strong> <%= new Date(movie.releaseDate).toLocaleDateString() %></span>
+                </div>
+
+                
+                <div class="movie-description-large">
+                    <h3>Synopsis</h3>
+                    <p><%= movie.description %></p>
+                </div>
+                
+                <div class="movie-cast">
+                    <h3>Director</h3>
+                    <p><%= movie.director %></p>
+                    
+                    <% if (movie.cast && movie.cast.length > 0) { %>
+                        <h3>Cast</h3>
+                        <p><%= movie.cast.join(', ') %></p>
+                    <% } %>
+                </div>
+                
+                <% if (movie.trailer) { %>
+                    <div class="movie-trailer">
+                        <h3>Trailer</h3>
+                        <iframe 
+                            width="560" 
+                            height="315" 
+                            src="https://www.youtube.com/embed/<%= movie.trailer.split('v=')[1] %>" 
+                            title="YouTube video player" 
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                <% } %>
+
+            </div>
+        </div>
+
+       <!-- Replace the existing booking section with: -->
+<% if (movie.status === 'Now Showing') { %>
+    <div class="booking-section">
+        <h2>Book Your Tickets</h2>
+        <div class="ticket-price">
+            <span>Ticket Price: <strong>₹<%= movie.price %></strong></span>
+        </div>
+        
+        <div class="booking-actions">
+            <% if (user) { %>
+                <a href="/bookings/new/<%= movie._id %>" class="btn btn-primary btn-large">
+                    🎫 Book Tickets Now
+                </a>
+            <% } else { %>
+                <a href="/auth/login?redirect=/bookings/new/<%= movie._id %>" class="btn btn-primary btn-large">
+                    🎫 Login to Book Tickets
+                </a>
+            <% } %>
+        </div>
+    </div>
+<% } %>
+
+        
+        <div class="back-to-movies">
+            <a href="/movies" class="btn btn-secondary">← Back to Movies</a>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+</body>
+</html>

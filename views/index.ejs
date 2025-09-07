@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Movie Booking">
+    
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/navbar', { user: user }) %>
+    
+    <!-- Dynamic Movie Carousel -->
+    <div class="hero-carousel">
+        <% if (movies && movies.length > 0) { %>
+            <!-- Movie Slides -->
+            <% movies.forEach((movie, index) => { %>
+                <div class="carousel-slide <%= index === 0 ? 'active' : '' %>" 
+                     style="background-image: linear-gradient(45deg, rgba(0,0,0,0.7), rgba(0,0,0,0.3)), url('<%= movie.poster %>');">
+                    <div class="carousel-content">
+                        <div class="carousel-text">
+                            <h1 class="carousel-title">
+                                <%= movie.carouselTitle || movie.title %>
+                            </h1>
+                            <p class="carousel-description">
+                                <%= movie.carouselDescription || movie.description.substring(0, 150) + '...' %>
+                            </p>
+                            <div class="carousel-meta">
+                                <span class="genre-tag"><%= movie.formattedGenres %></span>
+                                <span class="duration-tag"><%= movie.formattedDuration %></span>
+                                <span class="rating-tag"><%= movie.rating %></span>
+                            </div>
+                            <div class="carousel-actions">
+                                <a href="/movies/<%= movie._id %>" class="btn btn-primary btn-large">
+                                    🎫 Book Tickets - ₹<%= movie.price %>
+                                </a>
+                                <a href="/movies/<%= movie._id %>" class="btn btn-secondary btn-large">
+                                    ℹ️ More Info
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }); %>
+            
+            <!-- Navigation Dots -->
+            <% if (movies.length > 1) { %>
+                <div class="carousel-dots">
+                    <% movies.forEach((movie, index) => { %>
+                        <button class="dot <%= index === 0 ? 'active' : '' %>" data-slide="<%= index %>"></button>
+                    <% }); %>
+                </div>
+            <% } %>
+            
+            <!-- Navigation Arrows -->
+            <% if (movies.length > 1) { %>
+                <button class="carousel-arrow prev" id="prevBtn">‹</button>
+                <button class="carousel-arrow next" id="nextBtn">›</button>
+            <% } %>
+        <% } else { %>
+            <!-- No Movies Default Slide -->
+            <div class="carousel-slide active no-movies" 
+                 style="background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="carousel-content">
+                    <div class="carousel-text">
+                        <h1 class="carousel-title">🎬 No Movies Available</h1>
+                        <p class="carousel-description">
+                            We're updating our movie collection. Please check back soon for exciting new releases!
+                        </p>
+                        <div class="carousel-actions">
+                            <% if (user && user.role === 'admin') { %>
+                                <a href="/admin/movies/add" class="btn btn-primary btn-large">
+                                    ➕ Add Movies
+                                </a>
+                            <% } else { %>
+                                <a href="/auth/login" class="btn btn-primary btn-large">
+                                    🔐 Login
+                                </a>
+                                <a href="/auth/signup" class="btn btn-secondary btn-large">
+                                    📝 Sign Up
+                                </a>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+    </div>
+
+    <!-- Quick Stats Section (Optional) -->
+    <% if (movies && movies.length > 0) { %>
+        <div class="quick-stats">
+            <div class="container">
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <h3><%= movies.length %></h3>
+                        <p>Movies Playing</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3>100+</h3>
+                        <p>Happy Customers</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3>24/7</h3>
+                        <p>Online Booking</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <% } %>
+
+    <%- include('partials/footer') %>
+
+    <!-- Carousel JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const slides = document.querySelectorAll('.carousel-slide');
+            const dots = document.querySelectorAll('.dot');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            let currentSlide = 0;
+            const totalSlides = slides.length;
+            
+            if (totalSlides <= 1) return; // Don't run if only one slide
+            
+            // Auto-play carousel
+            let autoPlay = setInterval(nextSlide, 5000); // Change every 5 seconds
+            
+            function showSlide(index) {
+                // Hide all slides
+                slides.forEach(slide => slide.classList.remove('active'));
+                dots.forEach(dot => dot.classList.remove('active'));
+                
+                // Show current slide
+                slides[index].classList.add('active');
+                if (dots[index]) dots[index].classList.add('active');
+                
+                currentSlide = index;
+            }
+            
+            function nextSlide() {
+                const next = (currentSlide + 1) % totalSlides;
+                showSlide(next);
+            }
+            
+            function prevSlide() {
+                const prev = (currentSlide - 1 + totalSlides) % totalSlides;
+                showSlide(prev);
+            }
+            
+            // Event listeners
+            if (nextBtn) nextBtn.addEventListener('click', () => {
+                clearInterval(autoPlay);
+                nextSlide();
+                autoPlay = setInterval(nextSlide, 5000);
+            });
+            
+            if (prevBtn) prevBtn.addEventListener('click', () => {
+                clearInterval(autoPlay);
+                prevSlide();
+                autoPlay = setInterval(nextSlide, 5000);
+            });
+            
+            // Dot navigation
+            dots.forEach((dot, index) => {
+                dot.addEventListener('click', () => {
+                    clearInterval(autoPlay);
+                    showSlide(index);
+                    autoPlay = setInterval(nextSlide, 5000);
+                });
+            });
+            
+            // Pause on hover
+            const carousel = document.querySelector('.hero-carousel');
+            if (carousel) {
+                carousel.addEventListener('mouseenter', () => clearInterval(autoPlay));
+                carousel.addEventListener('mouseleave', () => {
+                    autoPlay = setInterval(nextSlide, 5000);
+                });
+            }
+        });
+    </script>
+
+    <!-- PWA Scripts -->
+    <script src="/js/pwa-install.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch(registrationError => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

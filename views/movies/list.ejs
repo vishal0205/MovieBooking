@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Movie Booking System</title>
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Movie Booking">
+    <link rel="apple-touch-icon" href="/icons/icon-144x144.png">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-144x144.png">
+    
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <%- include('../partials/navbar', { user: user }) %>
+    
+    <div class="movies-container">
+        <div class="movies-header">
+            <h1><%= title %></h1>
+            <p>Discover and book tickets for the latest movies</p>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="movies-filters">
+            <form action="/movies" method="GET" class="filter-form">
+                <div class="search-box">
+                    <input 
+                        type="text" 
+                        name="search" 
+                        placeholder="Search movies..." 
+                        value="<%= searchQuery %>"
+                    >
+                    <button type="submit">🔍</button>
+                </div>
+
+                <div class="filter-options">
+                    <select name="genre" onchange="this.form.submit()">
+                        <option value="all" <%= currentGenre === 'all' ? 'selected' : '' %>>All Genres</option>
+                        <option value="Action" <%= currentGenre === 'Action' ? 'selected' : '' %>>Action</option>
+                        <option value="Comedy" <%= currentGenre === 'Comedy' ? 'selected' : '' %>>Comedy</option>
+                        <option value="Drama" <%= currentGenre === 'Drama' ? 'selected' : '' %>>Drama</option>
+                        <option value="Horror" <%= currentGenre === 'Horror' ? 'selected' : '' %>>Horror</option>
+                        <option value="Romance" <%= currentGenre === 'Romance' ? 'selected' : '' %>>Romance</option>
+                        <option value="Sci-Fi" <%= currentGenre === 'Sci-Fi' ? 'selected' : '' %>>Sci-Fi</option>
+                        <option value="Thriller" <%= currentGenre === 'Thriller' ? 'selected' : '' %>>Thriller</option>
+                    </select>
+
+                    <select name="status" onchange="this.form.submit()">
+                        <option value="all" <%= currentStatus === 'all' ? 'selected' : '' %>>All Movies</option>
+                        <option value="now-showing" <%= currentStatus === 'now-showing' ? 'selected' : '' %>>Now Showing</option>
+                        <option value="coming-soon" <%= currentStatus === 'coming-soon' ? 'selected' : '' %>>Coming Soon</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+
+        <!-- Movies Grid -->
+        <div class="movies-grid">
+            <% if (movies.length > 0) { %>
+                <% movies.forEach(movie => { %>
+                    <div class="movie-card">
+                        <div class="movie-poster">
+                            <img src="<%= movie.poster %>" alt="<%= movie.title %>">
+                            <div class="movie-status <%= movie.status.toLowerCase().replace(' ', '-') %>">
+                                <%= movie.status %>
+                            </div>
+                        </div>
+                        
+                        <div class="movie-info">
+                            <h3><%= movie.title %></h3>
+                            <!-- In the movie card section, replace the genre display -->
+                            <p class="movie-meta">
+                                <span class="genre"><%= movie.formattedGenres %></span> • 
+                                <span class="duration"><%= movie.formattedDuration %></span> • 
+                                <span class="rating"><%= movie.rating %></span>
+                            </p>
+                            <p class="movie-description">
+                                <%= movie.description.length > 100 ? movie.description.substring(0, 100) + '...' : movie.description %>
+                            </p>
+                            <div class="movie-actions">
+                                <span class="movie-price">₹<%= movie.price %></span>
+                                <a href="/movies/<%= movie._id %>" class="btn btn-primary">
+                                    <%= movie.status === 'Now Showing' ? 'Book Now' : 'View Details' %>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <div class="no-movies">
+                    <h3>No movies found</h3>
+                    <p>Try adjusting your search or filter criteria.</p>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+</body>
+</html>

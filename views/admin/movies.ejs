@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Movie Booking System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('../partials/navbar', { user: user }) %>
+    
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1><%= title %></h1>
+            <a href="/admin/movies/add" class="btn btn-primary">+ Add New Movie</a>
+        </div>
+
+        <% if (success) { %>
+            <div class="success-message">
+                <%= success %>
+            </div>
+        <% } %>
+
+        <% if (error) { %>
+            <div class="error-message">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <div class="admin-movies-list">
+            <% if (movies.length > 0) { %>
+                <div class="movies-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Poster</th>
+                                <th>Title</th>
+                                <th>Genre</th>
+                                <th>Duration</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Release Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% movies.forEach(movie => { %>
+                                <tr>
+                                    <td>
+                                        <img src="<%= movie.poster %>" alt="<%= movie.title %>" class="admin-movie-poster">
+                                    </td>
+                                    <td>
+                                        <strong><%= movie.title %></strong>
+                                        <br>
+                                        <small><%= movie.language %> • <%= movie.rating %></small>
+                                    </td>
+                                    <td><%= movie.formattedGenres %></td>
+                                    <td><%= movie.formattedDuration %></td>
+                                    <td>₹<%= movie.price %></td>
+                                    <td>
+                                        <span class="status-badge <%= movie.isActive ? 'active' : 'inactive' %>">
+                                            <%= movie.isActive ? 'Active' : 'Inactive' %>
+                                        </span>
+                                        <br>
+                                        <small><%= movie.status %></small>
+                                    </td>
+                                    <td><%= new Date(movie.releaseDate).toLocaleDateString() %></td>
+                                    <td class="actions">
+                                        <a href="/movies/<%= movie._id %>" class="btn-small btn-secondary">View</a>
+                                        <a href="/admin/movies/<%= movie._id %>/edit" class="btn-small btn-primary">Edit</a>
+                                        <form action="/admin/movies/<%= movie._id %>?_method=DELETE" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure?')">
+                                            <button type="submit" class="btn-small btn-danger">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <div class="no-movies">
+                    <h3>No movies found</h3>
+                    <p>Start by adding your first movie!</p>
+                    <a href="/admin/movies/add" class="btn btn-primary">+ Add New Movie</a>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

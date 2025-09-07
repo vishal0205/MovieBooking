@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Movie Booking System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('../partials/navbar', { user: user }) %>
+    
+    <div class="admin-form-container">
+        <div class="admin-form-header">
+            <h1><%= title %></h1>
+            <a href="/admin/movies" class="btn btn-secondary">← Back to Movies</a>
+        </div>
+
+        <form action="/admin/movies" method="POST" class="admin-form">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="title">Movie Title *</label>
+                    <input 
+                        type="text" 
+                        id="title" 
+                        name="title" 
+                        value="<%= movie.title || '' %>"
+                        required
+                    >
+                    <% if (errors.title) { %>
+                        <span class="error-text"><%= errors.title %></span>
+                    <% } %>
+                </div>
+
+                <!-- Replace the single genre select with this multiple checkbox section -->
+<div class="form-group full-width">
+    <label>Genres * (Select multiple)</label>
+    <div class="checkbox-grid">
+        <label class="checkbox-item">
+            <input type="checkbox" name="genres" value="Action" 
+                <%= movie.genres && movie.genres.includes('Action') ? 'checked' : '' %>>
+            Action
+        </label>
+        <label class="checkbox-item">
+            <input type="checkbox" name="genres" value="Adventure"
+                <%= movie.genres && movie.genres.includes('Adventure') ? 'checked' : '' %>>
+            Adventure
+        </label>
+        <label class="checkbox-item">
+            <input type="checkbox" name="genres" value="Animation"
+                <%= movie.genres && movie.genres.includes('Animation') ? 'checked' : '' %>>
+            Animation
+        </label>
+        <label class="checkbox-item">
+            <input type="checkbox" name="genres" value="Comedy"
+                <%= movie.genres && movie.genres.includes('Comedy') ? 'checked' : '' %>>
+            Comedy
+        </label>
+        <label class="checkbox-item">
+            <input type="checkbox" name="genres" value="Crime"
+                <%= movie.genres && movie.genres.includes('Crime') ? 'checked' : '' %>>
+            Crime
+        </label>
+        <label class="checkbox-item">
+            <input type="checkbox" name="genres" value="Documentary"
+                <%= movie.genres && movie.genres.includes('Documentary') ? 'checked' : '' %>>
+            Documentary
+        </label>
+        <label class="checkbox-item">
+            <input type="checkbox" name="genres" value="Drama"
+                <%= movie.genres && movie.genres.includes('Drama') ? 'checked' : '' %>>
+            Drama
+        </label>
+        <label class="checkbox-item">
+            <input type="checkbox" name="genres" value="Fantasy"
+                <%= movie.genres && movie.genres.includes('Fantasy') ? 'checked' : '' %>>
+            Fantasy
+        </label>
+        <label class="checkbox-item">
+            <input type="checkbox" name="genres" value="Horror"
+                <%= movie.genres && movie.genres.includes('Horror') ? 'checked' : '' %>>
+            Horror
+        </label>
+        <label class="checkbox-item">
+            <input type="checkbox" name="genres" value="Mystery"
+                <%= movie.genres && movie.genres.includes('Mystery') ? 'checked' : '' %>>
+            Mystery
+        </label>
+        <label class="checkbox-item">
+            <input type="checkbox" name="genres" value="Romance"
+                <%= movie.genres && movie.genres.includes('Romance') ? 'checked' : '' %>>
+            Romance
+        </label>
+        <label class="checkbox-item">
+            <input type="checkbox" name="genres" value="Sci-Fi"
+                <%= movie.genres && movie.genres.includes('Sci-Fi') ? 'checked' : '' %>>
+            Sci-Fi
+        </label>
+        <label class="checkbox-item">
+            <input type="checkbox" name="genres" value="Thriller"
+                <%= movie.genres && movie.genres.includes('Thriller') ? 'checked' : '' %>>
+            Thriller
+        </label>
+    </div>
+    <% if (errors.genres) { %>
+        <span class="error-text"><%= errors.genres %></span>
+    <% } %>
+</div>
+
+
+                <div class="form-group">
+                    <label for="director">Director *</label>
+                    <input 
+                        type="text" 
+                        id="director" 
+                        name="director" 
+                        value="<%= movie.director || '' %>"
+                        required
+                    >
+                    <% if (errors.director) { %>
+                        <span class="error-text"><%= errors.director %></span>
+                    <% } %>
+                </div>
+
+                <div class="form-group">
+                    <label for="duration">Duration (minutes) *</label>
+                    <input 
+                        type="number" 
+                        id="duration" 
+                        name="duration" 
+                        value="<%= movie.duration || '' %>"
+                        min="1"
+                        required
+                    >
+                    <% if (errors.duration) { %>
+                        <span class="error-text"><%= errors.duration %></span>
+                    <% } %>
+                </div>
+
+                <div class="form-group">
+                    <label for="rating">Rating *</label>
+                    <select id="rating" name="rating" required>
+                        <option value="">Select Rating</option>
+                        <option value="U" <%= movie.rating === 'U' ? 'selected' : '' %>>U</option>
+                        <option value="U/A" <%= movie.rating === 'U/A' ? 'selected' : '' %>>U/A</option>
+                        <option value="A" <%= movie.rating === 'A' ? 'selected' : '' %>>A</option>
+                        <option value="R" <%= movie.rating === 'R' ? 'selected' : '' %>>R</option>
+                    </select>
+                    <% if (errors.rating) { %>
+                        <span class="error-text"><%= errors.rating %></span>
+                    <% } %>
+                </div>
+
+                <div class="form-group">
+                    <label for="language">Language *</label>
+                    <input 
+                        type="text" 
+                        id="language" 
+                        name="language" 
+                        value="<%= movie.language || '' %>"
+                        required
+                    >
+                    <% if (errors.language) { %>
+                        <span class="error-text"><%= errors.language %></span>
+                    <% } %>
+                </div>
+
+                <div class="form-group">
+                    <label for="releaseDate">Release Date *</label>
+                    <input 
+                        type="date" 
+                        id="releaseDate" 
+                        name="releaseDate" 
+                        value="<%= movie.releaseDate || '' %>"
+                        required
+                    >
+                    <% if (errors.releaseDate) { %>
+                        <span class="error-text"><%= errors.releaseDate %></span>
+                    <% } %>
+                </div>
+
+                <div class="form-group">
+                    <label for="price">Ticket Price (₹) *</label>
+                    <input 
+                        type="number" 
+                        id="price" 
+                        name="price" 
+                        value="<%= movie.price || '' %>"
+                        min="0"
+                        step="0.01"
+                        required
+                    >
+                    <% if (errors.price) { %>
+                        <span class="error-text"><%= errors.price %></span>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="description">Description *</label>
+                <textarea 
+                    id="description" 
+                    name="description" 
+                    rows="4"
+                    required
+                ><%= movie.description || '' %></textarea>
+                <% if (errors.description) { %>
+                    <span class="error-text"><%= errors.description %></span>
+                <% } %>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="cast">Cast (comma separated)</label>
+                <input 
+                    type="text" 
+                    id="cast" 
+                    name="cast" 
+                    value="<%= movie.cast || '' %>"
+                    placeholder="Actor 1, Actor 2, Actor 3"
+                >
+            </div>
+
+<div class="form-group full-width">
+    <label for="carouselTitle">Carousel Title (Optional)</label>
+    <input 
+        type="text" 
+        id="carouselTitle" 
+        name="carouselTitle" 
+        value="<%= movie.carouselTitle || '' %>"
+        placeholder="Special title for homepage carousel"
+    >
+    <small>Leave empty to use regular movie title</small>
+</div>
+
+<div class="form-group full-width">
+    <label for="carouselDescription">Carousel Description (Optional)</label>
+    <textarea 
+        id="carouselDescription" 
+        name="carouselDescription" 
+        rows="3"
+        maxlength="200"
+        placeholder="Short description for homepage carousel (max 200 characters)"
+    ><%= movie.carouselDescription || '' %></textarea>
+    <small>Leave empty to use truncated movie description</small>
+</div>
+
+<div class="form-group full-width">
+    <label>
+        <input 
+            type="checkbox" 
+            name="showInCarousel" 
+            <%= movie.showInCarousel !== false ? 'checked' : '' %>
+        >
+        Show this movie in homepage carousel
+    </label>
+</div>
+
+
+            <div class="form-group full-width">
+                <label for="poster">Poster URL</label>
+                <input 
+                    type="url" 
+                    id="poster" 
+                    name="poster" 
+                    value="<%= movie.poster || '' %>"
+                    placeholder="https://example.com/poster.jpg"
+                >
+            </div>
+
+            <div class="form-group full-width">
+                <label for="trailer">Trailer URL</label>
+                <input 
+                    type="url" 
+                    id="trailer" 
+                    name="trailer" 
+                    value="<%= movie.trailer || '' %>"
+                    placeholder="https://youtube.com/watch?v=..."
+                >
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Add Movie</button>
+                <a href="/admin/movies" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Movie Booking System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('../partials/navbar', { user: user }) %>
+    
+    <div class="booking-detail-container">
+        <div class="booking-detail-header">
+            <h1>Booking Details</h1>
+            <div class="booking-id-large">
+                Booking ID: <strong><%= booking.bookingId %></strong>
+            </div>
+        </div>
+
+        <div class="booking-detail-content">
+            <div class="booking-ticket">
+                <div class="ticket-header">
+                    <h2>🎬 Movie Ticket</h2>
+                    <div class="ticket-status <%= booking.bookingStatus %>">
+                        <%= booking.bookingStatus.charAt(0).toUpperCase() + booking.bookingStatus.slice(1) %>
+                    </div>
+                </div>
+                
+                <div class="ticket-content">
+                    <div class="movie-section">
+                        <img src="<%= booking.movie.poster %>" alt="<%= booking.movie.title %>" class="ticket-poster">
+                        <div class="movie-info">
+                            <h3><%= booking.movie.title %></h3>
+                            <p><%= booking.movie.formattedGenres %></p>
+                            <p><%= booking.movie.formattedDuration %> | <%= booking.movie.rating %></p>
+                        </div>
+                    </div>
+                    
+                    <div class="show-details">
+                        <div class="detail-row">
+                            <span class="label">Date & Time:</span>
+                            <span class="value"><%= booking.formattedShowtime %></span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">Seats:</span>
+                            <span class="value seats-list">
+                                <% booking.seats.forEach((seat, index) => { %>
+                                    <span class="seat-badge"><%= seat.seatId %></span><% if (index < booking.seats.length - 1) { %>, <% } %>
+                                <% }); %>
+                            </span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">Total Seats:</span>
+                            <span class="value"><%= booking.totalSeats %></span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">Price per Ticket:</span>
+                            <span class="value">₹<%= booking.ticketPrice %></span>
+                        </div>
+                        <div class="detail-row total-row">
+                            <span class="label">Total Amount:</span>
+                            <span class="value total-amount">₹<%= booking.totalAmount %></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="ticket-footer">
+                    <div class="booking-info">
+                        <p><strong>Booked by:</strong> <%= booking.user.name %></p>
+                        <p><strong>Email:</strong> <%= booking.user.email %></p>
+                        <p><strong>Booking Date:</strong> <%= booking.formattedBookingDate %></p>
+                    </div>
+                    
+                    <div class="payment-info">
+                        <div class="payment-status <%= booking.paymentStatus %>">
+                            Payment: <%= booking.paymentStatus.charAt(0).toUpperCase() + booking.paymentStatus.slice(1) %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="booking-actions-large">
+            <a href="/bookings" class="btn btn-secondary">← Back to My Bookings</a>
+            <% if (booking.bookingStatus === 'confirmed') { %>
+                <button 
+                    id="cancelBookingBtn" 
+                    class="btn btn-danger"
+                    data-booking-id="<%= booking._id %>"
+                >
+                    Cancel Booking
+                </button>
+            <% } %>
+            <button onclick="window.print()" class="btn btn-primary">
+                🖨️ Print Ticket
+            </button>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <script>
+        // Handle booking cancellation
+        const cancelBtn = document.getElementById('cancelBookingBtn');
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', function() {
+                const bookingId = this.dataset.bookingId;
+                
+                if (confirm('Are you sure you want to cancel this booking?')) {
+                    fetch(`/bookings/${bookingId}/cancel`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        alert(data.message);
+                        if (data.message.includes('successfully')) {
+                            location.reload();
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('An error occurred while cancelling booking');
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+</html>

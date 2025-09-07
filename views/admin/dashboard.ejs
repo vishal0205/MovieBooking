@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Movie Booking System</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <%- include('../partials/navbar', { user: user }) %>
+    
+    <div class="admin-dashboard-container">
+        <div class="dashboard-header">
+            <h1>📊 Admin Dashboard</h1>
+            <p>Complete overview of your movie booking system</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="admin-stats-grid">
+            <div class="admin-stat-card primary">
+                <div class="stat-icon">🎫</div>
+                <div class="stat-info">
+                    <h3><%= stats.totalBookings %></h3>
+                    <p>Total Bookings</p>
+                </div>
+            </div>
+            
+            <div class="admin-stat-card success">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <h3><%= stats.confirmedBookings %></h3>
+                    <p>Confirmed Bookings</p>
+                </div>
+            </div>
+            
+            <div class="admin-stat-card warning">
+                <div class="stat-icon">🎬</div>
+                <div class="stat-info">
+                    <h3><%= stats.totalMovies %></h3>
+                    <p>Total Movies</p>
+                </div>
+            </div>
+            
+            <div class="admin-stat-card info">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <h3><%= stats.totalUsers %></h3>
+                    <p>Total Users</p>
+                </div>
+            </div>
+            
+            <div class="admin-stat-card revenue">
+                <div class="stat-icon">💰</div>
+                <div class="stat-info">
+                    <h3>₹<%= stats.totalRevenue %></h3>
+                    <p>Total Revenue</p>
+                </div>
+            </div>
+            
+            <div class="admin-stat-card danger">
+                <div class="stat-icon">❌</div>
+                <div class="stat-info">
+                    <h3><%= stats.cancelledBookings %></h3>
+                    <p>Cancelled Bookings</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-charts-section">
+            <!-- Daily Bookings Chart -->
+            <div class="chart-container">
+                <h3>📈 Daily Bookings (Last 7 Days)</h3>
+                <canvas id="dailyBookingsChart"></canvas>
+            </div>
+        </div>
+
+        <div class="admin-tables-section">
+            <!-- Top Movies -->
+            <div class="admin-table-container">
+                <h3>🏆 Top Movies by Bookings</h3>
+                <% if (topMovies.length > 0) { %>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Movie</th>
+                                <th>Bookings</th>
+                                <th>Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% topMovies.forEach(movie => { %>
+                                <tr>
+                                    <td>
+                                        <div class="movie-info-small">
+                                            <img src="<%= movie.movieDetails.poster %>" alt="<%= movie.movieDetails.title %>" class="movie-thumb">
+                                            <span><%= movie.movieDetails.title %></span>
+                                        </div>
+                                    </td>
+                                    <td><strong><%= movie.bookings %></strong></td>
+                                    <td><strong>₹<%= movie.revenue %></strong></td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                <% } else { %>
+                    <p>No booking data available yet.</p>
+                <% } %>
+            </div>
+
+            <!-- Recent Bookings -->
+            <div class="admin-table-container">
+                <h3>📋 Recent Bookings</h3>
+                <% if (recentBookings.length > 0) { %>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>User</th>
+                                <th>Movie</th>
+                                <th>Seats</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% recentBookings.forEach(booking => { %>
+                                <tr>
+                                    <td><code><%= booking.bookingId %></code></td>
+                                    <td><%= booking.user.name %></td>
+                                    <td><%= booking.movie.title %></td>
+                                    <td><%= booking.totalSeats %></td>
+                                    <td>₹<%= booking.totalAmount %></td>
+                                    <td>
+                                        <span class="status-badge <%= booking.bookingStatus %>">
+                                            <%= booking.bookingStatus %>
+                                        </span>
+                                    </td>
+                                    <td><%= booking.createdAt.toLocaleDateString() %></td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                <% } else { %>
+                    <p>No recent bookings to show.</p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <script>
+        // Daily Bookings Chart
+        const dailyBookingsData = '<%- dailyBookingsChart %>';
+        
+        if (dailyBookingsData.length > 0) {
+            const ctx = document.getElementById('dailyBookingsChart').getContext('2d');
+            const labels = dailyBookingsData.map(item => 
+                `${item._id.day}/${item._id.month}`
+            );
+            const bookingCounts = dailyBookingsData.map(item => item.count);
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Bookings',
+                        data: bookingCounts,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

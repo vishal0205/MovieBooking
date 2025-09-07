@@ -1,0 +1,83 @@
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Movie Booking System</title>
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Movie Booking">
+    <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
+    <link rel="shortcut icon" href="/icons/icon-192x192.png">
+    
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="/" class="nav-brand">
+            🎬 Movie Booking
+        </a>
+        
+        <div class="nav-links">
+            <% if (typeof user !== 'undefined' && user) { %>
+                <!-- Logged in user navigation -->
+                <a href="/dashboard">Dashboard</a>
+                <a href="/movies">Movies</a>
+                <a href="/bookings">My Bookings</a>
+                
+                <!-- Show admin links ONLY for admin users -->
+                <% if (user.role === 'admin') { %>
+                    <a href="/admin/dashboard">Admin</a>
+                    <a href="/admin/movies">Manage Movies</a>
+                <% } %>
+                
+                <div class="user-dropdown">
+                    <button class="user-btn">
+                        <%= user.name.charAt(0).toUpperCase() %>
+                        <%= user.name %>
+                        <!-- Show admin badge -->
+                        <% if (user.role === 'admin') { %>
+                            <span class="admin-badge">ADMIN</span>
+                        <% } %>
+                    </button>
+                    <div class="dropdown-content">
+                        <a href="/dashboard/profile">Profile</a>
+                        <form action="/auth/logout" method="POST" style="display: inline;">
+                            <button type="submit" class="logout-btn">Logout</button>
+                        </form>
+                    </div>
+                </div>
+            <% } else { %>
+                <!-- Guest navigation -->
+                <a href="/movies">Movies</a>
+                <a href="/auth/login">Login</a>
+                <a href="/auth/signup">Sign Up</a>
+            <% } %>
+        </div>
+    </div>
+</nav>
+
+
+
+<script>
+// Mobile menu toggle
+document.addEventListener('DOMContentLoaded', function() {
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const navLinks = document.getElementById('navLinks');
+    
+    if (mobileMenuBtn && navLinks) {
+        mobileMenuBtn.addEventListener('click', function() {
+            navLinks.classList.toggle('active');
+            mobileMenuBtn.classList.toggle('active');
+        });
+    }
+});
+</script>
+

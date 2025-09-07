@@ -1,0 +1,40 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Movie Booking System</title>
+
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#667eea">
+    
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/navbar', { user: typeof user !== 'undefined' ? user : null }) %>
+    
+    <div class="error-container">
+        <div class="error-card">
+            <div class="error-icon">
+                <% if (title.includes('404') || title.includes('Not Found')) { %>
+                    🔍
+                <% } else { %>
+                    😞
+                <% } %>
+            </div>
+            <h1><%= title %></h1>
+            <p><%= message %></p>
+            <div class="error-actions">
+                <a href="/" class="btn btn-primary">🏠 Go Home</a>
+                <a href="/movies" class="btn btn-secondary">🎬 Browse Movies</a>
+                <a href="javascript:history.back()" class="btn btn-outline">← Go Back</a>
+            </div>
+        </div>
+    </div>
+
+    <%- include('partials/footer') %>
+</body>
+</html>
+

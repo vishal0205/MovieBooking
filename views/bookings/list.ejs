@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Movie Booking System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('../partials/navbar', { user: user }) %>
+    
+    <div class="bookings-container">
+        <div class="bookings-header">
+            <h1><%= title %></h1>
+            <p>View and manage your movie bookings</p>
+        </div>
+
+        <% if (bookings.length > 0) { %>
+            <div class="bookings-list">
+                <% bookings.forEach(booking => { %>
+                    <div class="booking-card">
+                        <div class="booking-movie-info">
+                            <img src="<%= booking.movie.poster %>" alt="<%= booking.movie.title %>" class="booking-poster">
+                            <div class="booking-details">
+                                <h3><%= booking.movie.title %></h3>
+                                <p class="booking-id">Booking ID: <strong><%= booking.bookingId %></strong></p>
+                                <p class="showtime"><%= booking.formattedShowtime %></p>
+                                <p class="seats">
+                                    Seats: <strong>
+                                        <%= booking.seats.map(seat => seat.seatId).join(', ') %>
+                                    </strong>
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="booking-status-info">
+                            <div class="booking-amount">₹<%= booking.totalAmount %></div>
+                            <div class="booking-status <%= booking.bookingStatus %>">
+                                <%= booking.bookingStatus.charAt(0).toUpperCase() + booking.bookingStatus.slice(1) %>
+                            </div>
+                            <div class="payment-status <%= booking.paymentStatus %>">
+                                Payment: <%= booking.paymentStatus.charAt(0).toUpperCase() + booking.paymentStatus.slice(1) %>
+                            </div>
+                            <p class="booking-date">Booked on <%= booking.formattedBookingDate %></p>
+                        </div>
+                        
+                        <div class="booking-actions">
+                            <a href="/bookings/<%= booking._id %>" class="btn btn-secondary btn-small">
+                                View Details
+                            </a>
+                            <% if (booking.bookingStatus === 'confirmed') { %>
+                                <button 
+                                    class="btn btn-danger btn-small cancel-booking-btn"
+                                    data-booking-id="<%= booking._id %>"
+                                >
+                                    Cancel
+                                </button>
+                            <% } %>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        <% } else { %>
+            <div class="no-bookings">
+                <h3>No bookings found</h3>
+                <p>You haven't made any movie bookings yet.</p>
+                <a href="/movies" class="btn btn-primary">Browse Movies</a>
+            </div>
+        <% } %>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <script>
+        // Handle booking cancellation
+        document.querySelectorAll('.cancel-booking-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const bookingId = this.dataset.bookingId;
+                
+                if (confirm('Are you sure you want to cancel this booking?')) {
+                    fetch(`/bookings/${bookingId}/cancel`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        alert(data.message);
+                        if (data.message.includes('successfully')) {
+                            location.reload();
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('An error occurred while cancelling booking');
+                    });
+                }
+            });
+        });
+    </script>
+
+
+</body>
+</html>

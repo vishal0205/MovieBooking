@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Movie Booking System</title>
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Movie Booking">
+    
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <%- include('../partials/navbar', { user: user }) %>
+    
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>Welcome back, <%= user.name %>! 👋</h1>
+            <p class="dashboard-subtitle">Manage your movie bookings and account</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🎬</div>
+                <div class="stat-info">
+                    <h3><%= stats.totalMovies %></h3>
+                    <p>Available Movies</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">🎫</div>
+                <div class="stat-info">
+                    <h3><%= stats.totalBookings %></h3>
+                    <p>Your Bookings</p>
+                </div>
+            </div>
+            
+            <!-- Show total users only for admin -->
+            <% if (stats.totalUsers !== null) { %>
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-info">
+                        <h3><%= stats.totalUsers %></h3>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+
+        <div class="dashboard-actions">
+            <div class="action-card">
+                <h3>🎬 Browse Movies</h3>
+                <p>Discover the latest movies and showtimes</p>
+                <a href="/movies" class="btn btn-primary">View Movies</a>
+            </div>
+            
+            <div class="action-card">
+                <h3>🎫 My Bookings</h3>
+                <p>View and manage your movie bookings</p>
+                <a href="/bookings" class="btn btn-secondary">View Bookings</a>
+            </div>
+            
+            <div class="action-card">
+                <h3>👤 My Profile</h3>
+                <p>Update your account information</p>
+                <a href="/dashboard/profile" class="btn btn-secondary">Edit Profile</a>
+            </div>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <!-- Before closing body tag -->
+<script src="/js/pwa-install.js"></script>
+<script>
+    // Handle online/offline status
+    window.addEventListener('online', () => {
+        const indicator = document.querySelector('.offline-indicator');
+        if (indicator) indicator.remove();
+        console.log('Back online');
+    });
+
+    window.addEventListener('offline', () => {
+        const indicator = document.createElement('div');
+        indicator.className = 'offline-indicator';
+        indicator.textContent = '📡 You are offline';
+        document.body.appendChild(indicator);
+        console.log('Gone offline');
+    });
+
+    // Demo notification on successful booking (optional)
+    if (window.location.pathname.includes('/bookings/') && !window.location.pathname.includes('/new')) {
+        setTimeout(() => {
+            if (window.pwaInstaller) {
+                window.pwaInstaller.sendLocalNotification(
+                    'Booking Confirmed! 🎉',
+                    'Your movie tickets have been booked successfully.',
+                    {
+                        tag: 'booking-confirmation',
+                        requireInteraction: true
+                    }
+                );
+            }
+        }, 1000);
+    }
+</script>
+
+<!-- Before closing body tag -->
+<script src="/js/pwa-install.js"></script>
+
+<script>
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js')
+                .then(registration => {
+                    console.log('SW registered: ', registration);
+                })
+                .catch(registrationError => {
+                    console.log('SW registration failed: ', registrationError);
+                });
+        });
+    }
+</script>
+</body>
+
+</body>
+
+</body>
+</html>

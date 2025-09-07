@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Movie Booking System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('../partials/navbar', { user: user }) %>
+    
+    <div class="booking-container">
+        <div class="booking-header">
+            <h1>Book Tickets</h1>
+            <div class="movie-info-quick">
+                <img src="<%= movie.poster %>" alt="<%= movie.title %>" class="movie-poster-small">
+                <div class="movie-details-quick">
+                    <h2><%= movie.title %></h2>
+                    <p><%= movie.formattedGenres %> | <%= movie.formattedDuration %> | <%= movie.rating %></p>
+                    <p class="ticket-price">₹<%= movie.price %> per ticket</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="booking-form-container">
+            <h3>Select Showtime</h3>
+            <form id="showtimeForm" action="/bookings/seats/<%= movie._id %>" method="GET">
+                <div class="showtimes-grid">
+                    <% showtimes.forEach((showtime, index) => { %>
+                        <div class="showtime-date">
+                            <h4><%= showtime.displayDate %></h4>
+                            <div class="time-slots">
+                                <% showtime.times.forEach(time => { %>
+                                    <label class="time-slot">
+                                        <input 
+                                            type="radio" 
+                                            name="showtime" 
+                                            value="<%= showtime.date %>|<%= time %>"
+                                            <% if (index === 0) { %>required<% } %>
+                                        >
+                                        <span><%= time %></span>
+                                    </label>
+                                <% }); %>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-large">
+                        Select Seats →
+                    </button>
+                    <a href="/movies/<%= movie._id %>" class="btn btn-secondary">
+                        ← Back to Movie
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <script>
+    document.getElementById('showtimeForm').addEventListener('submit', function(e) {
+        e.preventDefault(); // Prevent default form submission
+        
+        const selectedShowtime = document.querySelector('input[name="showtime"]:checked');
+        if (!selectedShowtime) {
+            alert('Please select a showtime');
+            return;
+        }
+        
+        const [date, time] = selectedShowtime.value.split('|');
+        console.log('Selected date:', date, 'time:', time); // Debug log
+        
+        // Validate date format
+        const testDate = new Date(date);
+        if (isNaN(testDate.getTime())) {
+            alert('Invalid date selected');
+            return;
+        }
+        
+        // Redirect to seat selection
+        const url = `/bookings/seats/<%= movie._id %>?date=${encodeURIComponent(date)}&time=${encodeURIComponent(time)}`;
+        console.log('Redirecting to:', url); // Debug log
+        window.location.href = url;
+    });
+</script>
+
+</body>
+</html>

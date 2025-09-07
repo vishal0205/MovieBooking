@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Movie Booking System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('../partials/navbar', { user: user }) %>
+    
+    <div class="seat-selection-container">
+        <div class="booking-progress">
+            <div class="progress-step completed">Movie</div>
+            <div class="progress-step completed">Showtime</div>
+            <div class="progress-step active">Seats</div>
+            <div class="progress-step">Payment</div>
+        </div>
+
+        <div class="movie-showtime-info">
+            <div class="movie-info-inline">
+                <img src="<%= movie.poster %>" alt="<%= movie.title %>" class="movie-poster-tiny">
+                <div>
+                    <h3><%= movie.title %></h3>
+                    <p><%= new Date(showtime.date).toLocaleDateString() %> at <%= showtime.time %></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="seat-legend">
+            <div class="legend-item">
+                <div class="seat available"></div>
+                <span>Available</span>
+            </div>
+            <div class="legend-item">
+                <div class="seat selected"></div>
+                <span>Selected</span>
+            </div>
+            <div class="legend-item">
+                <div class="seat occupied"></div>
+                <span>Occupied</span>
+            </div>
+        </div>
+
+        <div class="screen-container">
+            <div class="screen">SCREEN</div>
+        </div>
+
+        <!-- Premium Section -->
+        <div class="seat-section">
+            <div class="section-header premium">
+                <h4>PREMIUM - ₹<%= Math.round(movie.price * 1.5) %></h4>
+            </div>
+            <div class="seats-container" id="premiumSeats">
+                <!-- Premium seats will be generated here -->
+            </div>
+        </div>
+
+        <!-- Classic Section -->
+        <div class="seat-section">
+            <div class="section-header classic">
+                <h4>CLASSIC - ₹<%= movie.price %></h4>
+            </div>
+            <div class="seats-container" id="classicSeats">
+                <!-- Classic seats will be generated here -->
+            </div>
+        </div>
+
+        <div class="booking-summary">
+            <div class="summary-info">
+                <span id="selectedCount">0</span> seats selected
+                <span class="total-amount">Total: ₹<span id="totalAmount">0</span></span>
+            </div>
+            <button id="proceedBtn" class="btn btn-primary btn-large" disabled>
+                Proceed to Payment
+            </button>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <script>
+        const movieId = '<%= movie._id %>';
+        const showDate = '<%= showtime.date %>';
+        const showTime = '<%= showtime.time %>';
+        const regularPrice =' <%= movie.price %>';
+        const premiumPrice =' <%= Math.round(movie.price * 1.5) %>';
+        
+        let bookedSeats = [];
+        try {
+            bookedSeats = JSON.parse('<%- bookedSeats %>');
+            console.log('Loaded booked seats:', bookedSeats);
+        } catch (error) {
+            console.error('Error parsing booked seats:', error);
+            bookedSeats = [];
+        }
+        
+        let selectedSeats = [];
+        
+        // Generate premium seats (rows A-C)
+        function generatePremiumSeats() {
+            const container = document.getElementById('premiumSeats');
+            const rows = ['A', 'B', 'C'];
+            const seatsPerRow = 12;
+            
+            rows.forEach(row => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'seat-row';
+                
+                const rowLabel = document.createElement('div');
+                rowLabel.className = 'row-label';
+                rowLabel.textContent = row;
+                rowDiv.appendChild(rowLabel);
+                
+                for (let i = 1; i <= seatsPerRow; i++) {
+                    const seatId = `${row}${i}`;
+                    const seat = document.createElement('div');
+                    seat.className = 'seat';
+                    seat.dataset.seatId = seatId;
+                    seat.dataset.row = row;
+                    seat.dataset.number = i;
+                    seat.dataset.price = premiumPrice;
+                    seat.dataset.type = 'premium';
+                    seat.textContent = i;
+                    
+                    // Check if seat is booked
+                    const isBooked = bookedSeats.some(booked => booked.seatId === seatId);
+                    
+                    if (isBooked) {
+                        seat.classList.add('occupied');
+                    } else {
+                        seat.classList.add('available');
+                        seat.addEventListener('click', toggleSeat);
+                    }
+                    
+                    // Add gap in the middle
+                    if (i === 6) {
+                        const gap = document.createElement('div');
+                        gap.className = 'seat-gap';
+                        rowDiv.appendChild(gap);
+                    }
+                    
+                    rowDiv.appendChild(seat);
+                }
+                
+                container.appendChild(rowDiv);
+            });
+        }
+        
+        // Generate classic seats (rows D-H)
+        function generateClassicSeats() {
+            const container = document.getElementById('classicSeats');
+            const rows = ['D', 'E', 'F', 'G', 'H'];
+            const seatsPerRow = 12;
+            
+            rows.forEach(row => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'seat-row';
+                
+                const rowLabel = document.createElement('div');
+                rowLabel.className = 'row-label';
+                rowLabel.textContent = row;
+                rowDiv.appendChild(rowLabel);
+                
+                for (let i = 1; i <= seatsPerRow; i++) {
+                    const seatId = `${row}${i}`;
+                    const seat = document.createElement('div');
+                    seat.className = 'seat';
+                    seat.dataset.seatId = seatId;
+                    seat.dataset.row = row;
+                    seat.dataset.number = i;
+                    seat.dataset.price = regularPrice;
+                    seat.dataset.type = 'classic';
+                    seat.textContent = i;
+                    
+                    // Check if seat is booked
+                    const isBooked = bookedSeats.some(booked => booked.seatId === seatId);
+                    
+                    if (isBooked) {
+                        seat.classList.add('occupied');
+                    } else {
+                        seat.classList.add('available');
+                        seat.addEventListener('click', toggleSeat);
+                    }
+                    
+                    // Add gap in the middle
+                    if (i === 6) {
+                        const gap = document.createElement('div');
+                        gap.className = 'seat-gap';
+                        rowDiv.appendChild(gap);
+                    }
+                    
+                    rowDiv.appendChild(seat);
+                }
+                
+                container.appendChild(rowDiv);
+            });
+        }
+        
+        function toggleSeat(event) {
+            const seat = event.target;
+            const seatId = seat.dataset.seatId;
+            const row = seat.dataset.row;
+            const number = parseInt(seat.dataset.number);
+            const price = parseInt(seat.dataset.price);
+            const type = seat.dataset.type;
+            
+            if (seat.classList.contains('selected')) {
+                // Unselect seat
+                seat.classList.remove('selected');
+                seat.classList.add('available');
+                selectedSeats = selectedSeats.filter(s => s.seatId !== seatId);
+            } else {
+                // Select seat (max 8 seats)
+                if (selectedSeats.length >= 8) {
+                    alert('You can select maximum 8 seats at a time');
+                    return;
+                }
+                
+                seat.classList.remove('available');
+                seat.classList.add('selected');
+                selectedSeats.push({ seatId, row, number, price, type });
+            }
+            
+            updateSummary();
+        }
+        
+        function updateSummary() {
+            const count = selectedSeats.length;
+            let total = 0;
+            
+            selectedSeats.forEach(seat => {
+                total += seat.price;
+            });
+            
+            document.getElementById('selectedCount').textContent = count;
+            document.getElementById('totalAmount').textContent = total;
+            
+            const proceedBtn = document.getElementById('proceedBtn');
+            proceedBtn.disabled = count === 0;
+        }
+        
+        document.getElementById('proceedBtn').addEventListener('click', function() {
+            if (selectedSeats.length === 0) {
+                alert('Please select at least one seat');
+                return;
+            }
+            
+            console.log('Creating booking with:', {
+                movieId, showDate, showTime, selectedSeats
+            });
+            
+            // Calculate total amount
+            let totalAmount = 0;
+            selectedSeats.forEach(seat => {
+                totalAmount += seat.price;
+            });
+            
+            // Create booking
+            const bookingData = {
+                movieId: movieId,
+                showDate: showDate,
+                showTime: showTime,
+                selectedSeats: JSON.stringify(selectedSeats),
+                totalAmount: totalAmount
+            };
+            
+            fetch('/bookings', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(bookingData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Booking response:', data);
+                if (data.message && data.redirectUrl) {
+                    alert('🎉 ' + data.message + '\n\nRedirecting to your booking details...');
+                    window.location.href = data.redirectUrl;
+                } else {
+                    alert('❌ ' + (data.message || 'Booking failed'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('❌ An error occurred while booking');
+            });
+        });
+        
+        // Initialize seats when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Generating seats...');
+            generatePremiumSeats();
+            generateClassicSeats();
+            console.log('Seats generated successfully');
+        });
+    </script>
+
+</body>
+</html>
